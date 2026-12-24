@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAKKAL PIRATHINITHI | மக்கள் பிரதிநிதி - ஆத்தூர்</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0b5e4b;
+      --primary-dark: #084436;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6573;
+      --border: #d7dfdc;
+      --danger: #d93025;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .brand small { opacity: 0.9; font-size: 12px; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-muted { background: #e8ecea; color: var(--text); }
+
+    main { max-width: 820px; margin: 20px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .hero { text-align: center; padding: 28px 18px; }
+    .hero h2 { margin: 0 0 8px; color: var(--primary); }
+    .hero p { color: var(--muted); margin: 0 0 18px; line-height: 1.5; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .feature-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fafcfb;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .feature-box:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .feature-box h3 { margin: 0 0 6px; color: var(--primary); font-size: 16px; }
+    .feature-box p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .page-header h2 { margin: 0; font-size: 20px; color: var(--primary); }
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .complaint-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .complaint-item img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+    .admin-note {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f0f6f4;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .msg {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .msg.error { display: block; background: #fce8e6; color: #b3261e; }
+    .msg.success { display: block; background: #e6f4ea; color: #137333; }
+    .hidden { display: none !important; }
+    .user-pill {
+      font-size: 12px;
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>MAKKAL PIRATHINITHI</h1>
+      <small>மக்கள் பிரதிநிதி · ஆத்தூர்</small>
+    </div>
+    <div class="nav-actions">
+      <span id="userEmailBadge" class="user-pill hidden"></span>
+      <button id="loginNavBtn" class="btn btn-light" onclick="showView('authView')">Login / கணக்கு</button>
+      <button id="logoutNavBtn" class="btn btn-light hidden" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. முகப்புப் பக்கம் -->
+    <section id="homeView" class="card hero">
+      <h2>ஆத்தூர் கிராம மக்கள் சேவை தளம்</h2>
+      <p>
+        உள்ளூர் தேவைகள், குடிநீர், சாலை, தெருவிளக்கு மற்றும் சுகாதாரம் தொடர்பான
+        புகார்களை புகைப்படத்துடன் பதிவு செய்து, அதன் நிலையை உடனுக்குடன் அறியலாம்.
+      </p>
+      <div class="grid-2">
+        <div class="feature-box" onclick="openComplaintPage()">
+          <h3>📝 புகார் அளிக்க</h3>
+          <p>புதிய புகார் மற்றும் புகைப்படம் இணைக்க (Login அவசியம்)</p>
+        </div>
+        <div class="feature-box" onclick="openStatusPage()">
+          <h3>📋 என் புகார்கள் / நிலை</h3>
+          <p>நீங்கள் அளித்த புகார்களின் தற்போதைய நிலையைப் பார்க்க</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. உள்நுழைவு / கணக்கு உருவாக்கம் (தனிப் பக்கம்) -->
+    <section id="authView" class="card hidden" style="max-width:460px; margin:20px auto;">
+      <div class="page-header">
+        <h2 id="authTitle">உள்நுழைவு (Login)</h2>
+        <button class="btn btn-muted" onclick="showView('homeView')">← முகப்பு</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" id="tabLogin" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Login</button>
+        <button type="button" id="tabSignup" class="btn btn-outline" style="flex:1;" onclick="setAuthMode('signup')">Create Account</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <label for="authEmail">மின்னஞ்சல்</label>
+        <input type="email" id="authEmail" required placeholder="example@gmail.com" />
+
+        <label for="authPassword">கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்)</label>
+        <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
+
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:16px;">
+          உள்நுழைக
+        </button>
+      </form>
+      <div id="authMsg" class="msg"></div>
+    </section>
+
+    <!-- 3. புகார் அளிக்கும் தனிப் பக்கம் (Next-Page View) -->
+    <section id="complaintPageView" class="card hidden">
+      <div class="page-header">
+        <h2>புதிய புகார் அளிக்க</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="openStatusPage()">என் புகார்கள்</button>
+          <button type="button" class="btn btn-muted" onclick="showView('homeView')">← முகப்பு</button>
+        </div>
+      </div>
+
+      <form id="complaintForm" onsubmit="submitComplaint(event)">
+        <label for="citizenName">பெயர் *</label>
+        <input type="text" id="citizenName" required placeholder="உங்கள் முழுப் பெயர்" />
+
+        <label for="citizenPhone">தொலைபேசி எண்</label>
+        <input type="tel" id="citizenPhone" placeholder="உதா: 9876543210" />
+
+        <label for="complaintWard">வார்டு / தெரு *</label>
+        <input type="text" id="complaintWard" required placeholder="உதா: வார்டு 3, மேலத்தெரு" />
+
+        <label for="complaintCategory">புகார் பிரிவு *</label>
+        <select id="complaintCategory" required>
+          <option value="">-- தேர்ந்தெடுக்கவும் --</option>
+          <option value="தண்ணீர்">குடிநீர் / தண்ணீர்</option>
+          <option value="சாலை">சாலை / பாலம்</option>
+          <option value="மின்விளக்கு">தெருவிளக்கு / மின்சாரம்</option>
+          <option value="சுகாதாரம்">குப்பை / சுகாதாரம்</option>
+          <option value="மற்றவை">மற்றவை</option>
+        </select>
+
+        <label for="complaintTitle">புகார் தலைப்பு *</label>
+        <input type="text" id="complaintTitle" required placeholder="சுருக்கமான தலைப்பு" />
+
+        <label for="complaintLocation">இடத்தின் விவரம் *</label>
+        <input type="text" id="complaintLocation" required placeholder="அடையாளம் / அருகிலுள்ள இடம்" />
+
+        <label for="complaintDesc">புகார் விவரம் *</label>
+        <textarea id="complaintDesc" required rows="4" placeholder="பிரச்சினையைத் தெளிவாக எழுதுங்கள்..."></textarea>
+
+        <label for="complaintPhoto">புகைப்படம் இணைக்க (விருப்பமானது, அதிகபட்சம் 5MB)</label>
+        <input type="file" id="complaintPhoto" accept="image/*" capture="environment" onchange="previewComplaintPhoto(event)" />
+
+        <div id="photoPreviewWrap" class="hidden" style="margin-top:10px;">
+          <img id="photoPreviewImg" src="" alt="Preview" style="max-width:100%; max-height:240px; border-
